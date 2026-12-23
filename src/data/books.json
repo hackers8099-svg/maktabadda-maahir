@@ -1,0 +1,202 @@
+[
+  {
+    "id": 7,
+    "cat": "quran",
+    "price": 9.99,
+    "pages": 604,
+    "rating": 5,
+    "author": "Machadka Maahir",
+    "title": {
+      "so": "Mushafka Tajwiidka",
+      "en": "Tajweed Mushaf",
+      "ar": "مصحف التجويد"
+    },
+    "description": {
+      "so": "Mushaf midabeysan oo xeerarka tajwiidka si muuqata u calaamadeeya.",
+      "en": "A colour-coded Mushaf that marks every tajweed rule clearly.",
+      "ar": "مصحف ملوّن يوضح أحكام التجويد بوضوح."
+    },
+    "cover": "",
+    "file": "",
+    "colors": {
+      "c1": "#ff8a00",
+      "c2": "#5e2a0d",
+      "ink": "#fff4e2"
+    }
+  },
+  {
+    "id": 1,
+    "cat": "quran",
+    "price": 6.99,
+    "pages": 420,
+    "rating": 4.9,
+    "author": "Cabdullaahi Xasan",
+    "title": {
+      "so": "Tafsiirka Juz Camma",
+      "en": "Tafsir of Juz Amma",
+      "ar": "تفسير جزء عمّ"
+    },
+    "description": {
+      "so": "Sharaxaad fudud oo aayad-aayad ah, loogu talagalay qof kasta.",
+      "en": "A clear, ayah-by-ayah explanation written for every reader.",
+      "ar": "شرح ميسّر آيةً آية لكل قارئ."
+    },
+    "cover": "",
+    "file": "",
+    "colors": {
+      "c1": "#0e5a43",
+      "c2": "#062a20",
+      "ink": "#f3dca0"
+    }
+  },
+  {
+    "id": 2,
+    "cat": "sirah",
+    "price": 7.99,
+    "pages": 360,
+    "rating": 4.8,
+    "author": "Aamina Yuusuf",
+    "title": {
+      "so": "Siirada Nabiga ﷺ",
+      "en": "Life of the Prophet ﷺ",
+      "ar": "السيرة النبوية"
+    },
+    "description": {
+      "so": "Noloshii Nabiga ﷺ laga bilaabo dhalashadiisii ilaa geeridiisii.",
+      "en": "The life of the Prophet ﷺ from his birth to his passing.",
+      "ar": "حياة النبي ﷺ من مولده إلى وفاته."
+    },
+    "cover": "",
+    "file": "",
+    "colors": {
+      "c1": "#1d2d66",
+      "c2": "#0a1230",
+      "ink": "#ebc875"
+    }
+  },
+  {
+    "id": 3,
+    "cat": "dua",
+    "price": 3.99,
+    "pages": 180,
+    "rating": 4.9,
+    "author": "Maxamed Cali",
+    "title": {
+      "so": "Adkaarta Maalinlaha",
+      "en": "Daily Adhkar",
+      "ar": "الأذكار اليومية"
+    },
+    "description": {
+      "so": "Adkaarta subax iyo galab, hurdo iyo safar — kooban oo meel walba la qaadan karo.",
+      "en": "Morning, evening, sleep and travel adhkar — short and portable.",
+      "ar": "أذكار الصباح والمساء والنوم والسفر في كتيّب صغير."
+    },
+    "cover": "",
+    "file": "",
+    "colors": {
+      "c1": "#74202e",
+      "c2": "#350b14",
+      "ink": "#f6d7a7"
+    }
+  },
+  {
+    "id": 4,
+    "cat": "kids",
+    "price": 4.99,
+    "pages": 96,
+    "rating": 4.7,
+    "author": "Hodan Axmed",
+    "title": {
+      "so": "Sheekooyinka Nabiyada",
+      "en": "Stories of the Prophets",
+      "ar": "قصص الأنبياء"
+    },
+    "description": {
+      "so": "Sheekooyin sawirro leh oo carruurta u fudud.",
+      "en": "Illustrated stories made easy for children.",
+      "ar": "قصص مصوّرة سهلة للأطفال."
+    },
+    "cover": "",
+    "file": "",
+    "colors": {
+      "c1": "#e8704f",
+      "c2": "#9a3720",
+      "ink": "#fff4e0"
+    }
+  },
+  {
+    "id": 5,
+    "cat": "lang",
+    "price": 5.49,
+    "pages": 240,
+    "rating": 4.6,
+    "author": "Yuusuf Nuur",
+    "title": {
+      "so": "Carabiga Bilowga",
+      "en": "Arabic for Beginners",
+      "ar": "العربية للمبتدئين"
+    },
+    "description": {
+      "so": "Baro xarfaha, ereyada iyo naxwaha aasaasiga ah tallaabo-tallaabo.",
+      "en": "Learn letters, words and basic grammar step by step.",
+      "ar": "تعلّم الحروف والكلمات وقواعد النحو خطوة بخطوة."
+    },
+    "cover": "",
+    "file": "",
+    "colors": {
+      "c1": "#107580",
+      "c2": "#063a40",
+      "ink": "#dff7f2"
+    }
+  },
+  {
+    "id": 6,
+    "cat": "fiqh",
+    "price": 4.49,
+    "pages": 150,
+    "rating": 4.8,
+    "author": "Cumar Faarax",
+    "title": {
+      "so": "Fiqiga Salaadda",
+      "en": "The Fiqh of Prayer",
+      "ar": "فقه الصلاة"
+    },
+    "description": {
+      "so": "Shuruudaha, arkaanta iyo sunnooyinka salaadda oo si cad loo sharxay.",
+      "en": "The conditions, pillars and sunnahs of prayer, clearly explained.",
+      "ar": "شروط الصلاة وأركانها وسننها بشرح واضح."
+    },
+    "cover": "",
+    "file": "",
+    "colors": {
+      "c1": "#4f2f73",
+      "c2": "#22113a",
+      "ink": "#e8d5ff"
+    }
+  },
+  {
+    "id": 8,
+    "cat": "kids",
+    "price": 2.99,
+    "pages": 64,
+    "rating": 4.7,
+    "author": "Sahra Maxamuud",
+    "title": {
+      "so": "Xarfahayga Carabiga",
+      "en": "My Arabic Letters",
+      "ar": "حروفي العربية"
+    },
+    "description": {
+      "so": "Buug midab leh oo ilmaha ku bara xarfaha Carabiga ciyaar ahaan.",
+      "en": "A colourful book that teaches children the Arabic letters through play.",
+      "ar": "كتاب ملوّن يعلّم الأطفال الحروف العربية باللعب."
+    },
+    "cover": "",
+    "file": "",
+    "colors": {
+      "c1": "#2a9d8f",
+      "c2": "#13534b",
+      "ink": "#f1fffb"
+    }
+  }
+]

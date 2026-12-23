@@ -1,0 +1,180 @@
+{
+  "settings": {
+    "logo": "",
+    "name": {
+      "ar": "مكتبة الماهر",
+      "en": "Almahir Library",
+      "so": "Maktabadda Almaahir"
+    },
+    "sub": {
+      "ar": "مؤسسة الماهر للقرآن الكريم",
+      "en": "Almahir Foundation for Holy Quran",
+      "so": "Hay'adda Almaahir ee Quraanka Kariimka"
+    },
+    "heroTitle": {
+      "ar": "كتب ستحبها، في مكان واحد.",
+      "en": "Books you’ll love, all in one place.",
+      "so": "Buugaag aad jeclaan doonto, hal meel."
+    },
+    "heroSub": {
+      "ar": "اقرأ واستمع واشترِ كتبًا بالعربية والإنجليزية والصومالية — على هاتفك وحاسوبك.",
+      "en": "Read, listen and buy books in Arabic, English and Somali — on your phone and your computer.",
+      "so": "Akhri, dhagayso oo iibso buugaag Carabi, Ingiriis iyo Soomaali ah — taleefankaaga iyo kombiyuutarkaaga."
+    },
+    "about": {
+      "ar": "مؤسسة الماهر للقرآن الكريم تعمل على تعليم القرآن الكريم ونشر العلم النافع. تجمع هذه المكتبة كتبنا في مكان واحد، لتصل إليك أينما كنت.",
+      "en": "Almahir Foundation for Holy Quran teaches the Quran and shares beneficial knowledge. This library brings our books together in one place, so they reach you wherever you are.",
+      "so": "Hay'adda Almaahir waxay bartaa Quraanka Kariimka waxayna faafisaa cilmi anfaca. Maktabaddan waxay buugaagtayada isugu keentaa hal meel, si ay meel kasta kuugu soo gaaraan."
+    },
+    "stats": [
+      {
+        "value": "120+",
+        "label": {
+          "ar": "كتاب",
+          "en": "books",
+          "so": "buug"
+        }
+      },
+      {
+        "value": "10",
+        "label": {
+          "ar": "سنوات من العطاء",
+          "en": "years of service",
+          "so": "sano oo adeeg ah"
+        }
+      },
+      {
+        "value": "3",
+        "label": {
+          "ar": "لغات",
+          "en": "languages",
+          "so": "luuqadood"
+        }
+      }
+    ],
+    "contact": {
+      "phone": "",
+      "whatsapp": "",
+      "email": "",
+      "address": {
+        "ar": "",
+        "en": "",
+        "so": ""
+      }
+    },
+    "social": {
+      "facebook": "",
+      "instagram": "",
+      "youtube": "",
+      "telegram": "",
+      "x": "",
+      "tiktok": ""
+    },
+    "faq": [
+      {
+        "q": {
+          "ar": "كيف أقرأ الكتاب بعد شرائه؟",
+          "en": "How do I read a book after buying it?",
+          "so": "Sideen u akhriyaa buugga markaan iibsado?"
+        },
+        "a": {
+          "ar": "يظهر الكتاب فورًا في «مكتبتي»، ويمكنك قراءته على الموقع أو التطبيق.",
+          "en": "It appears right away in “My library”; read it on the website or in the app.",
+          "so": "Isla markiiba wuxuu ka soo baxaa «Maktabaddayda»; ka akhri bogga ama app-ka."
+        }
+      },
+      {
+        "q": {
+          "ar": "هل أستطيع القراءة بدون إنترنت؟",
+          "en": "Can I read without internet?",
+          "so": "Ma akhrin karaa internet la'aan?"
+        },
+        "a": {
+          "ar": "نعم، في التطبيق يمكنك تحميل الكتاب وقراءته بدون اتصال.",
+          "en": "Yes — in the app you can download a book and read it offline.",
+          "so": "Haa — app-ka waad ku soo dejin kartaa buugga oo internet la'aan ku akhrin."
+        }
+      },
+      {
+        "q": {
+          "ar": "ما طرق الدفع المتاحة؟",
+          "en": "Which payment methods can I use?",
+          "so": "Habab lacag bixin ee la heli karo?"
+        },
+        "a": {
+          "ar": "EVC Plus وZaad وSahal وeDahab والبطاقات على الموقع، ونظام المتجر في التطبيقات.",
+          "en": "EVC Plus, Zaad, Sahal, eDahab and cards on the website; the store’s own billing in the apps.",
+          "so": "EVC Plus, Zaad, Sahal, eDahab iyo kaadh bogga; app-yada waxaa lagu bixiyaa dukaanka."
+        }
+      },
+      {
+        "q": {
+          "ar": "هل توجد كتب مجانية؟",
+          "en": "Are there free books?",
+          "so": "Ma jiraan buugaag bilaash ah?"
+        },
+        "a": {
+          "ar": "نعم، وكل كتاب فيه معاينة مجانية لأول صفحاته.",
+          "en": "Yes, and every book has a free preview of its first pages.",
+          "so": "Haa, buug kastana wuxuu leeyahay muuqaal bilaash ah oo bogagga hore ah."
+        }
+      }
+    ],
+    "heroBookId": 7,
+    "weekBookId": 2,
+    "appLinks": {
+      "play": "",
+      "appstore": ""
+    }
+  },
+  "categories": [
+    {
+      "id": "quran",
+      "name": {
+        "ar": "القرآن",
+        "en": "Quran",
+        "so": "Quraan"
+      }
+    },
+    {
+      "id": "sirah",
+      "name": {
+        "ar": "السيرة",
+        "en": "Seerah",
+        "so": "Siirada"
+      }
+    },
+    {
+      "id": "dua",
+      "name": {
+        "ar": "الأذكار",
+        "en": "Adhkar",
+        "so": "Adkaar"
+      }
+    },
+    {
+      "id": "fiqh",
+      "name": {
+        "ar": "الفقه",
+        "en": "Fiqh",
+        "so": "Fiqi"
+      }
+    },
+    {
+      "id": "lang",
+      "name": {
+        "ar": "اللغة",
+        "en": "Language",
+        "so": "Luuqad"
+      }
+    },
+    {
+      "id": "kids",
+      "name": {
+        "ar": "الأطفال",
+        "en": "Kids",
+        "so": "Carruur"
+      }
+    }
+  ]
+}
