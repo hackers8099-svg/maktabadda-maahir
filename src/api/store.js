@@ -44,6 +44,10 @@ const enter = async (path, body) => {
 let progressTimer;
 
 export const api = {
+  // first-time setup, only while the server has no database
+  setupInfo: () => request('GET', 'setup'),
+  setup: async (f) => { const r = await request('POST', 'setup', f); setToken(r.token || null); return r; },
+
   // account
   signIn: (email, password) => enter('login', { email, password }),
   register: (name, email, password) => enter('register', { name, email, password }),

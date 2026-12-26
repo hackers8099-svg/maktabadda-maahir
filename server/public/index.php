@@ -8,6 +8,7 @@ require __DIR__ . '/../src/storage.php';
 require __DIR__ . '/../src/state.php';
 require __DIR__ . '/../src/mail.php';
 require __DIR__ . '/../src/actions.php';
+require __DIR__ . '/../src/setup.php';
 
 function reply(int $status, mixed $data): never
 {
@@ -64,6 +65,9 @@ $routes = [
     ['POST', 'admin/messages/(\d+)', fn ($id) => markMessage((int) $id)],
     ['DELETE', 'admin/messages/(\d+)', fn ($id) => deleteMessage((int) $id)],
 ];
+// Before the first setup only the setup page works; afterwards its address does not exist.
+$installed = installed();
+if (!$installed) $routes = [['GET', 'setup', fn () => setupInfo()], ['POST', 'setup', fn () => setup()]];
 
 try {
     foreach ($routes as [$verb, $pattern, $handler]) {
@@ -71,7 +75,7 @@ try {
             reply(200, $handler(...array_slice($m, 1)) ?? ['ok' => true]);
         }
     }
-    throw new ApiError(404, 'not_found');
+    throw $installed ? new ApiError(404, 'not_found') : new ApiError(503, 'setup_needed');
 } catch (ApiError $e) {
     reply($e->status, ['error' => $e->key]);
 } catch (Throwable $e) {

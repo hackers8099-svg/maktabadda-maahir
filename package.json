@@ -4,11 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "start": "node start.mjs",
     "dev": "vite",
     "api": "node server/bin/run.mjs",
     "api:password": "node server/bin/run.mjs password",
     "api:setup": "node server/bin/run.mjs setup",
-    "api:test": "bash server/tests/run.sh",
+    "api:test": "bash server/tests/run.sh && bash server/tests/setup.sh",
     "build": "vite build",
     "preview": "vite preview",
     "cap:sync": "vite build && cap sync",

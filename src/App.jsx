@@ -16,6 +16,7 @@ import Reader from './pages/Reader.jsx';
 import Account, { Favorites, Library, Orders, Settings } from './pages/account/Account.jsx';
 
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'));
+const Setup = lazy(() => import('./pages/Setup.jsx'));
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -56,15 +57,17 @@ function SiteLayout() {
   );
 }
 
-// Until the first answer from the server: a spinner, or what went wrong.
+// Until the first answer from the server: a spinner, the first-time setup, or what went wrong.
 function Gate({ children }) {
   const { db, t } = useApp();
   if (db.ready) return children;
-  if (!db.error) return <div className="page"><div className="spinner" style={{ margin: '30vh auto 0' }} /></div>;
+  const wait = <div className="page"><div className="spinner" style={{ margin: '30vh auto 0' }} /></div>;
+  if (!db.error) return wait;
+  if (db.error === 'setup_needed') return <Suspense fallback={wait}><Setup /></Suspense>;
   return (
     <div className="page"><div className="empty" role="alert" style={{ marginTop: '20vh' }}>
       <h3>{errorText(t, { message: db.error })}</h3>
-      {import.meta.env.DEV && <p dir="ltr">Start MySQL in XAMPP, then run: npm run api</p>}
+      {import.meta.env.DEV && <p dir="ltr">Start MySQL in XAMPP, then run: npm start</p>}
       <br /><button className="btn btn-primary" onClick={refresh}>{t('retry')}</button>
     </div></div>
   );

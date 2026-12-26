@@ -115,8 +115,9 @@
   <li>في <b>File Manager</b> اضغط Settings وفعّل <b>Show Hidden Files</b>، وإلا فلن ترى الملفات التي تبدأ بنقطة.</li>
   <li>بجانب <code>public_html</code> أنشئ مجلدًا اسمه <code>maktabad-server</code>.</li>
   <li>ارفع إليه من <code>D:\maktabad\server</code> ثلاثة مجلدات فقط: <code>public</code> و<code>src</code> و<code>storage</code>.</li>
-  <li>لا ترفع <code>node_modules</code> ولا <code>tests</code> ولا <code>bin</code> ولا <code>prisma</code> ولا ملف <code>.env</code> من جهازك.</li>
-  <li>أنشئ داخل <code>maktabad-server</code> ملفًا جديدًا اسمه <code>.env</code> وضع فيه:</li>
+  <li>لا ترفع <code>node_modules</code> ولا <code>tests</code> ولا <code>bin</code> ولا ملف <code>.env</code> من جهازك.</li>
+  <li><b>الأسهل: صفحة الإعداد.</b> لا تنشئ ملف <code>.env</code>. ارفع أيضًا مجلد <code>server\prisma</code>، وانسخ مجلد <code>src\data</code> إلى <code>maktabad-server/data</code>، ثم أكمل الخطوة ج. عندما تفتح الموقع تظهر صفحة تطلب بيانات القاعدة ورمزًا تجده في الملف <code>maktabad-server/storage/setup-code.txt</code>، وهي تكتب <code>.env</code> بنفسها. إذا استوردت <code>upload.sql</code> فستربط به وتبقى حساباته كما هي، وإذا كانت القاعدة فارغة فستنشئ الجداول.</li>
+  <li>أو يدويًا: أنشئ داخل <code>maktabad-server</code> ملفًا جديدًا اسمه <code>.env</code> وضع فيه:</li>
 </ol>
 <pre><code>DATABASE_URL="mysql://DB_USER:DB_PASSWORD@localhost:3306/DB_NAME"
 PAYMENTS_DEMO=0

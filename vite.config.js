@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  // Only the website itself: the old design pages would stop the first start with an error.
+  optimizeDeps: { entries: ['index.html'] },
   server: {
     port: 5190,
     host: '127.0.0.1',

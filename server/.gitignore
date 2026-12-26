@@ -3,4 +3,5 @@ node_modules
 storage/files/*
 storage/media/*
 storage/mail-demo.txt
+storage/setup-code.txt
 !.gitkeep

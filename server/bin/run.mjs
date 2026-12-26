@@ -53,7 +53,7 @@ if (process.argv[2] === 'setup') {
   runPhp(join(root, 'bin/password.php'), process.argv[3] ?? '');
   process.exit(0);
 } else {
-  if (!existsSync(join(root, '.env'))) fail('Run this first:  npm run api:setup');
+  if (!existsSync(join(root, '.env'))) console.log('First time: open the website, its setup page connects the database.');
   console.log('API: http://127.0.0.1:8090/api/state');
   runPhp('-d', 'upload_max_filesize=200M', '-d', 'post_max_size=210M', '-S', '127.0.0.1:8090', '-t', join(root, 'public'), join(root, 'public/index.php'));
 }

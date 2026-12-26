@@ -6,27 +6,33 @@ Capacitor (Google Play and App Store).
 
 ## Run
 
-First time only (XAMPP installed, MySQL started in its Control Panel):
+Install [Node.js](https://nodejs.org) 24 and [XAMPP](https://www.apachefriends.org) (PHP 8.2, in `C:\xampp`). Then:
 
-```
-npm install
-npm --prefix server install
-npm run api:setup    # makes server/.env, the tables, the first data and the admin account
-```
+- Windows: double click `start.bat`
+- or in a terminal: `npm start`
 
-Every time, in two terminals:
+It installs the packages the first time, starts MySQL, the API and the website, and opens the browser.
+The first time the website shows its **setup page**: choose the admin email and password and press the button.
+The page makes the database, the tables, the first books and `server/.env`, then closes for good.
+If the database already holds a library (a copy of another one), it is connected as it is and keeps its own accounts.
+
+The parts one by one, in two terminals:
 
 ```
 npm run api      # PHP API on http://127.0.0.1:8090
 npm run dev      # website on http://127.0.0.1:5190
 ```
 
-The first admin email and password are in `server/.env`. To choose another one: `npm run api:password`. Build: `npm run build` -> `dist/`.
+Another admin password: `npm run api:password`. Build: `npm run build` -> `dist/`.
+
+Without the setup page: `npm --prefix server install`, then `npm run api:setup` (the admin password is then in `server/.env`).
 
 ## Server (PHP + MySQL)
 
 - `server/prisma/schema.prisma` - the tables. Prisma only creates and migrates them.
-  After a change: `cd server`, then `npx prisma migrate dev --name what_changed`
+  After a change: `npm --prefix server install` once, `cd server`, then `npx prisma migrate dev --name what_changed`
+- `server/src/setup.php` - the first-time setup page's work. It runs the same migrations without Prisma.
+  On a real host the page also asks for the code in `storage/setup-code.txt`, so only the owner can use it
 - `server/public/index.php` - all API addresses in one list
 - `server/src/` - `actions.php` (what each address does), `state.php` (what each visitor may see),
   `storage.php` (covers, book files), `mail.php` (email), `lib.php` (database, sign-in)
