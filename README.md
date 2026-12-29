@@ -33,9 +33,10 @@ Without the setup page: `npm --prefix server install`, then `npm run api:setup` 
   After a change: `npm --prefix server install` once, `cd server`, then `npx prisma migrate dev --name what_changed`
 - `server/src/setup.php` - the first-time setup page's work. It runs the same migrations without Prisma.
   On a real host the page also asks for the code in `storage/setup-code.txt`, so only the owner can use it
-- `server/public/index.php` - all API addresses in one list
-- `server/src/` - `actions.php` (what each address does), `state.php` (what each visitor may see),
-  `storage.php` (covers, book files), `mail.php` (email), `lib.php` (database, sign-in)
+- `server/public/index.php` - every request enters here; `server/src/routes.php` - all API addresses in one list
+- `server/src/` - `accounts.php`, `shop.php`, `admin.php` (what each address does), `state.php` (what each visitor may see),
+  `storage.php` (covers, book files), `mail.php` (email), `lib.php` (settings), `database.php`, `request.php`, `auth.php` (sign-in)
+- `docs/backend-ar.pdf` - the business logic and every server function explained, in Arabic; `docs/backend-summary-ar.pdf` is the 3-page summary
 - `server/storage/` - uploaded files. Book files are given only to buyers and the admin
 
 "Forgot password" emails a 6-digit code (15 minutes, 5 tries). With `MAIL_DEMO=1` nothing is sent:

@@ -278,23 +278,22 @@ $name  = $in['name'] ?? '';                 // if it does not exist, use ''</cod
 <div class="box warn"><b>علامة <code>?</code> أهم درس أمني هنا.</b> لا تضع كلام المستخدم داخل نص SQL أبدًا. ضع <code>?</code> وأرسل القيمة وحدها، حتى تعاملها القاعدة كنص لا كأمر. بدون ذلك قد يكتب مخترق أمرًا يسرق بياناتك أو يمسحها، وهذا اسمه SQL Injection.</div>
 
 <h2 id="login">9. تسجيل الدخول سطرًا سطرًا</h2>
-<p>الدالة <code>login()</code> في <code>server/src/actions.php</code>:</p>
+<p>الدالة <code>login()</code> في <code>server/src/accounts.php</code>:</p>
 <pre><code>function login(): array
 {
-    $in = body();
-    $email = emailFrom($in);</code></pre>
+    $input = body();
+    $email = emailFrom($input);</code></pre>
 <p>اقرأ ما أرسله المتصفح، وخذ منه البريد. إذا كان شكله غير صحيح تتوقف الدالة هنا بالخطأ <code>invalid_email</code>.</p>
-<pre><code>    $bucket = 'login|' . $email . '|' . ip();
-    $perIp = 'login|' . ip();
-    if (limited($bucket, 8, 15) || limited($perIp, 50, 15)) throw new ApiError(429, 'too_many');</code></pre>
+<pre><code>    $perAccount = 'login|' . $email . '|' . visitorIp();
+    $perAddress = 'login|' . visitorIp();
+    if (tooManyTries($perAccount, 8, 15) || tooManyTries($perAddress, 50, 15)) throw new ApiError(429, 'too_many');</code></pre>
 <p>حماية من التخمين: 8 محاولات خاطئة لنفس البريد من نفس العنوان، أو 50 من العنوان كله، خلال 15 دقيقة. بعدها نرفض.</p>
 <pre><code>    $user = row('SELECT id, password_hash FROM users WHERE email = ?', [$email]);
-    $hash = $user['password_hash'] ?? '$2y$10$OBmJ...';
-    $ok = password_verify($in['password'], $hash);   // shortened</code></pre>
+    $correct = password_verify(passwordFrom($input), $user['password_hash'] ?? FAKE_HASH);</code></pre>
 <p>ابحث عن الحساب. نحن <b>لا نحفظ كلمة المرور</b>، بل بصمتها (hash)، ولا يمكن تحويل البصمة إلى كلمة المرور. <code>password_verify</code> تقارن بينهما. وإذا لم يوجد الحساب نقارن ببصمة وهمية، حتى يأخذ الرد نفس الوقت ولا يعرف أحد أي بريد مسجّل.</p>
-<pre><code>    if (!$user || !$ok) {
-        hit($bucket);
-        hit($perIp);
+<pre><code>    if (!$user || !$correct) {
+        countTry($perAccount);
+        countTry($perAddress);
         throw new ApiError(401, 'wrong_login');
     }
     return ['token' =&gt; startSession((int) $user['id'])];
@@ -302,15 +301,15 @@ $name  = $in['name'] ?? '';                 // if it does not exist, use ''</cod
 <p>إذا أخطأ، سجّل المحاولة وارفض برسالة واحدة لا تقول أيهما الخطأ. وإذا نجح، أعطه <b>token</b>: مفتاح عشوائي طويل يرسله المتصفح مع كل طلب، فنعرف من هو. مدته 60 يومًا.</p>
 
 <h2 id="files">10. كل ملف وكل دالة</h2>
-<p>كلها داخل <code>D:\maktabad\server</code>. افتح الملف بجانب هذا الجدول واقرأهما معًا.</p>
+<p>كلها داخل <code>D:\maktabad\server</code>. افتح الملف بجانب هذا الجدول واقرأهما معًا. والشرح الكامل مع كود كل دالة في <a href="backend-ar.pdf">backend-ar.pdf</a>.</p>
 
 <h3>public/index.php: الباب</h3>
 <p>كل طلب يدخل من هنا. الملف يفعل خمسة أشياء بالترتيب:</p>
 <ol>
   <li><code>ini_set('display_errors', '0')</code>: لا تعرض تفاصيل الأخطاء للزوار.</li>
-  <li><code>require</code> خمس مرات: أحضر باقي الملفات.</li>
-  <li>قسم <code>$origin</code>: اسمح لتطبيقات الجوال المكتوبة في <code>.env</code> أن تتصل من عنوان مختلف (اسمه CORS).</li>
-  <li><code>$path</code> و<code>$routes</code>: خذ ما بعد <code>/api/</code> وابحث عنه في القائمة. كل سطر فيها: نوع الطلب، والعنوان، والدالة التي ترد.</li>
+  <li><code>require</code> : أحضر باقي الملفات.</li>
+  <li><code>allowPhoneApps()</code>: اسمح لتطبيقات الجوال المكتوبة في <code>.env</code> أن تتصل من عنوان مختلف (اسمه CORS).</li>
+  <li><code>requestedAddress()</code> و<code>answer()</code>: خذ ما بعد <code>/api/</code> وابحث عنه في قائمة <code>src/routes.php</code>. كل سطر فيها: نوع الطلب، والعنوان، والدالة التي ترد.</li>
   <li><code>try / catch</code>: نفّذ الدالة وأرسل جوابها. وإذا حدث خطأ أرسل اسمه فقط، واكتب التفاصيل في سجل الخادم.</li>
 </ol>
 <p>الدالة <code>reply()</code> ترسل الجواب بصيغة JSON مع رقم الحالة ثم تنهي البرنامج. والرموز مثل <code>(\d+)</code> في العناوين تعني «أي رقم»، فـ<code>favorites/7</code> يستدعي الدالة بالرقم 7.</p>
@@ -324,32 +323,50 @@ $name  = $in['name'] ?? '';                 // if it does not exist, use ''</cod
 <tr><td><code>500</code> / <code>503</code></td><td>خطأ في الخادم / خدمة غير متاحة</td></tr>
 </table></div>
 
-<h3>src/lib.php: الأدوات المشتركة</h3>
+<h3>src/routes.php: دليل العناوين</h3>
+<p>قائمة بكل عناوين الـAPI. كل سطر: نوع الطلب، والعنوان، والدالة التي ترد. ابدأ القراءة من هنا.</p>
+
+<h3>src/lib.php: الأساس</h3>
 <div class="table"><table>
 <tr><th>الدالة</th><th>ماذا تفعل</th></tr>
 <tr><td><code>ApiError</code></td><td>نوع خطأ خاص بنا: رقم الحالة + كلمة مثل <code>wrong_login</code> يترجمها الموقع إلى ثلاث لغات.</td></tr>
 <tr><td><code>env()</code></td><td>تقرأ إعدادًا من ملف <code>.env</code>.</td></tr>
+<tr><td><code>now()</code> / <code>toMilliseconds()</code></td><td>الوقت الحالي بتوقيت UTC / تحويله إلى الصيغة التي يفهمها JavaScript.</td></tr>
+</table></div>
+
+<h3>src/database.php: الحديث مع القاعدة</h3>
+<div class="table"><table>
+<tr><th>الدالة</th><th>ماذا تفعل</th></tr>
 <tr><td><code>db()</code></td><td>تتصل بقاعدة البيانات مرة واحدة وتعيد نفس الاتصال بعد ذلك.</td></tr>
 <tr><td><code>run()</code></td><td>تنفّذ أمر SQL بأمان مع علامات <code>?</code>. كل الدوال التالية تعتمد عليها.</td></tr>
 <tr><td><code>rows()</code> / <code>row()</code></td><td>كل الصفوف / صف واحد، أو <code>null</code> إذا لم يوجد.</td></tr>
 <tr><td><code>insert()</code> / <code>update()</code></td><td>تضيف صفًا وتعيد رقمه / تعدّل صفوفًا.</td></tr>
 <tr><td><code>transaction()</code></td><td>تنفّذ عدة أوامر كأنها أمر واحد: إما تنجح كلها أو تُلغى كلها.</td></tr>
-<tr><td><code>marks()</code></td><td>تكتب <code>?,?,?</code> بعدد عناصر القائمة.</td></tr>
-<tr><td><code>now()</code> / <code>ms()</code></td><td>الوقت الحالي بتوقيت UTC / تحويله إلى الصيغة التي يفهمها JavaScript.</td></tr>
+<tr><td><code>placeholders()</code></td><td>تكتب <code>?,?,?</code> بعدد عناصر القائمة.</td></tr>
+</table></div>
+
+<h3>src/request.php: قراءة ما أرسله المتصفح</h3>
+<div class="table"><table>
+<tr><th>الدالة</th><th>ماذا تفعل</th></tr>
 <tr><td><code>body()</code></td><td>تقرأ بيانات JSON التي أرسلها المتصفح.</td></tr>
 <tr><td><code>text()</code></td><td>تنظّف النص: تحذف الفراغ من طرفيه وتقصّه عند حد أقصى.</td></tr>
-<tr><td><code>tri()</code></td><td>تأخذ نصًا بثلاث لغات <code>{ar, en, so}</code>.</td></tr>
-<tr><td><code>triColumns()</code> / <code>triFrom()</code></td><td>من ثلاث لغات إلى ثلاثة أعمدة مثل <code>title_ar</code> / والعكس.</td></tr>
-<tr><td><code>limited()</code> / <code>hit()</code></td><td>هل تجاوز عدد المحاولات؟ / سجّل محاولة.</td></tr>
-<tr><td><code>ip()</code></td><td>عنوان جهاز الزائر على الشبكة.</td></tr>
-<tr><td><code>bearer()</code></td><td>تأخذ الـtoken من رأس الطلب.</td></tr>
+<tr><td><code>webLink()</code></td><td>لا تقبل إلا روابط <code>http</code> و<code>https</code>.</td></tr>
+<tr><td><code>threeLanguages()</code></td><td>تأخذ نصًا بثلاث لغات <code>{ar, en, so}</code>.</td></tr>
+<tr><td><code>languageColumns()</code> / <code>languagesFromRow()</code></td><td>من ثلاث لغات إلى ثلاثة أعمدة مثل <code>title_ar</code> / والعكس.</td></tr>
+<tr><td><code>tooManyTries()</code> / <code>countTry()</code></td><td>هل تجاوز عدد المحاولات؟ / سجّل محاولة.</td></tr>
+<tr><td><code>visitorIp()</code></td><td>عنوان جهاز الزائر على الشبكة.</td></tr>
+</table></div>
+
+<h3>src/auth.php: من صاحب الطلب؟</h3>
+<div class="table"><table>
+<tr><th>الدالة</th><th>ماذا تفعل</th></tr>
+<tr><td><code>tokenFromRequest()</code></td><td>تأخذ الـtoken من رأس الطلب.</td></tr>
 <tr><td><code>currentUser()</code></td><td>من صاحب هذا الـtoken؟ أو <code>null</code> إذا كان زائرًا.</td></tr>
-<tr><td><code>needUser()</code> / <code>needAdmin()</code></td><td>حارسان: الأول يرفض من لم يسجّل الدخول، والثاني يرفض من ليس مديرًا.</td></tr>
+<tr><td><code>requireUser()</code> / <code>requireAdmin()</code></td><td>حارسان: الأول يرفض من لم يسجّل الدخول، والثاني يرفض من ليس مديرًا.</td></tr>
 <tr><td><code>startSession()</code></td><td>تصنع token عشوائيًا، وتحفظ بصمته فقط، وتعطيه للمستخدم.</td></tr>
 </table></div>
 
-<h3>src/actions.php: ماذا يستطيع الناس أن يفعلوا</h3>
-<p><b>الحسابات</b></p>
+<h3>src/accounts.php: الحسابات</h3>
 <div class="table"><table>
 <tr><th>الدالة</th><th>ماذا تفعل</th></tr>
 <tr><td><code>emailFrom()</code></td><td>تأخذ البريد بحروف صغيرة وتتأكد من شكله.</td></tr>
@@ -359,23 +376,29 @@ $name  = $in['name'] ?? '';                 // if it does not exist, use ''</cod
 <tr><td><code>logout()</code></td><td>تحذف الـtoken من القاعدة فيتوقف عن العمل.</td></tr>
 <tr><td><code>forgotPassword()</code></td><td>ترسل رمزًا من 6 أرقام صالحًا 15 دقيقة. جوابها واحد سواء كان البريد مسجّلًا أم لا.</td></tr>
 <tr><td><code>resetPassword()</code></td><td>تفحص الرمز (5 محاولات)، وتغيّر كلمة المرور، وتُخرج كل الأجهزة، ثم تُدخل هذا الجهاز.</td></tr>
-<tr><td><code>saveMe()</code></td><td>تغيّر اسم المستخدم.</td></tr>
+<tr><td><code>takeResetTry()</code></td><td>تحجز محاولة قبل فحص الرمز، حتى لا يفيد إرسال طلبات كثيرة في نفس اللحظة.</td></tr>
+<tr><td><code>saveMyName()</code></td><td>تغيّر اسم المستخدم.</td></tr>
 </table></div>
-<p><b>القرّاء</b></p>
+
+<h3>src/shop.php: المتجر والقراءة</h3>
 <div class="table"><table>
 <tr><th>الدالة</th><th>ماذا تفعل</th></tr>
 <tr><td><code>createOrder()</code></td><td>تأخذ أرقام الكتب فقط من المتصفح، و<b>السعر من القاعدة</b>. إذا كان المجموع أكبر من صفر والدفع التجريبي مغلق ترفض. ثم تكتب الطلب وتضيف الكتب إلى مكتبة القارئ داخل <code>transaction</code> واحدة. وتحسب بالسنتات، لأن الكسور قد تعطي نتائج مثل 0.30000000000000004.</td></tr>
+<tr><td><code>booksToBuy()</code></td><td>تقرأ الكتب وأسعارها من القاعدة، وترفض ما لا يُباع أو ما يملكه القارئ.</td></tr>
+<tr><td><code>saveOrder()</code></td><td>تكتب الطلب وتضيف الكتب إلى المكتبة.</td></tr>
 <tr><td><code>setFavorite()</code></td><td>تضيف كتابًا إلى المفضلة أو تزيله.</td></tr>
 <tr><td><code>saveProgress()</code></td><td>تحفظ رقم الصفحة، ولا تسمح برقم أكبر من عدد صفحات الكتاب.</td></tr>
 <tr><td><code>sendMessage()</code></td><td>تحفظ رسالة «تواصل معنا». الحد 5 رسائل كل 10 دقائق.</td></tr>
 </table></div>
-<p><b>المدير</b> (كل دالة هنا تبدأ بـ<code>needAdmin()</code>)</p>
+
+<h3>src/admin.php: لوحة الإدارة</h3>
+<p>كل دالة ترد على عنوان هنا تبدأ بـ<code>requireAdmin()</code>.</p>
 <div class="table"><table>
 <tr><th>الدالة</th><th>ماذا تفعل</th></tr>
 <tr><td><code>saveBook()</code></td><td>تضيف كتابًا أو تعدّله. تفحص العنوان والسعر والألوان، وتحفظ الغلاف، وتربط الملفات بالكتاب، وتحذف الملفات التي أزلتها.</td></tr>
+<tr><td><code>bookDataFrom()</code></td><td>تفحص نموذج الكتاب وتعيد أعمدة الجدول.</td></tr>
 <tr><td><code>deleteBook()</code></td><td>إذا اشتراه أحد: تخفيه من المتجر ويبقى عند المشتري. وإلا تحذفه مع ملفاته.</td></tr>
 <tr><td><code>saveCategory()</code> / <code>deleteCategory()</code></td><td>تضيف قسمًا أو تعدّل اسمه / تحذفه، وتبقى كتبه بلا قسم.</td></tr>
-<tr><td><code>link_()</code></td><td>لا تقبل إلا روابط <code>http</code> و<code>https</code>.</td></tr>
 <tr><td><code>saveSettings()</code></td><td>تحفظ نصوص الموقع والشعار والتواصل والأسئلة الشائعة في صف واحد بصيغة JSON.</td></tr>
 <tr><td><code>markMessage()</code> / <code>deleteMessage()</code></td><td>تعلّم الرسالة مقروءة أو غير مقروءة / تحذفها.</td></tr>
 </table></div>
@@ -383,8 +406,9 @@ $name  = $in['name'] ?? '';                 // if it does not exist, use ''</cod
 <h3>src/state.php: ماذا يرى كل شخص</h3>
 <div class="table"><table>
 <tr><th>الدالة</th><th>ماذا تفعل</th></tr>
-<tr><td><code>bookOut()</code> / <code>userOut()</code></td><td>تحوّلان صف القاعدة إلى الشكل الذي يفهمه الموقع. لاحظ أن <code>userOut</code> لا ترسل بصمة كلمة المرور أبدًا.</td></tr>
+<tr><td><code>bookForWebsite()</code> / <code>userForWebsite()</code></td><td>تحوّلان صف القاعدة إلى الشكل الذي يفهمه الموقع. لاحظ أن <code>userForWebsite</code> لا ترسل بصمة كلمة المرور أبدًا.</td></tr>
 <tr><td><code>siteSettings()</code></td><td>تقرأ إعدادات الموقع.</td></tr>
+<tr><td><code>booksFor()</code> / <code>usersFor()</code> / <code>ordersFor()</code> / <code>libraryFor()</code></td><td>ما يحق لهذا الشخص أن يراه من كل نوع.</td></tr>
 <tr><td><code>state()</code></td><td>ترسل كل ما يحتاجه الموقع دفعة واحدة. الزائر يرى الكتب المنشورة، والقارئ يرى معها كتبه وطلباته، والمدير يرى الجميع.</td></tr>
 </table></div>
 
@@ -404,6 +428,16 @@ $name  = $in['name'] ?? '';                 // if it does not exist, use ''</cod
 <tr><td><code>mailDemo()</code> / <code>mailReady()</code></td><td>هل البريد في وضع التجربة؟ / هل يمكن الإرسال؟</td></tr>
 <tr><td><code>sendResetCode()</code></td><td>تجهّز رسالة الرمز بلغة المستخدم.</td></tr>
 <tr><td><code>sendMail()</code></td><td>ترسل الرسالة عبر SMTP باتصال مشفّر، أو تكتبها في ملف عند التجربة.</td></tr>
+</table></div>
+
+<h3>src/setup.php: الإعداد أول مرة</h3>
+<div class="table"><table>
+<tr><th>الدالة</th><th>ماذا تفعل</th></tr>
+<tr><td><code>setup()</code></td><td>خطوات صفحة الإعداد بالترتيب: القاعدة، ثم الجداول، ثم البيانات الأولى، ثم حساب المدير.</td></tr>
+<tr><td><code>checkSetupCode()</code></td><td>على الاستضافة تطلب الرمز المكتوب في <code>storage/setup-code.txt</code>.</td></tr>
+<tr><td><code>migrate()</code></td><td>تنشئ الجداول من ملفات <code>prisma/migrations</code>.</td></tr>
+<tr><td><code>seed()</code></td><td>تضع البيانات الأولى في الجداول الفارغة فقط.</td></tr>
+<tr><td><code>saveEnv()</code></td><td>تكتب <code>.env</code> في النهاية، فتُغلق صفحة الإعداد.</td></tr>
 </table></div>
 
 <h3>مجلد bin: أدوات لجهازك فقط</h3>
@@ -461,7 +495,7 @@ Total: 12$</code></pre>
 <p><b>جرّب بنفسك:</b> أضف كتابًا رابعًا، ثم اكتب دالة <code>countFree()</code> تعدّ الكتب المجانية.</p>
 
 <h3>تمرين 2: عنوان جديد في الـAPI</h3>
-<p>في <code>server/public/index.php</code>، تحت السطر الذي فيه <code>'state'</code>، أضف:</p>
+<p>في <code>server/src/routes.php</code>، تحت السطر الذي فيه <code>'state'</code>، أضف:</p>
 <pre><code>['GET', 'hello', fn () =&gt; ['message' =&gt; 'Salaan']],
 ['GET', 'hello/(\w+)', fn ($name) =&gt; ['message' =&gt; "Salaan $name"]],</code></pre>
 <p>احفظ، ثم افتح <code>http://127.0.0.1:8090/api/hello/Ahmed</code> في المتصفح. سترى <code>{"message":"Salaan Ahmed"}</code>.</p>
@@ -483,7 +517,7 @@ Total: 12$</code></pre>
   <li>لو تسرّبت القاعدة فلن يستطيع السارق الدخول بالبصمات.</li>
 </ol>
 </details>
-<div class="box"><b>بعد التمارين:</b> احذف السطور التي أضفتها إلى <code>index.php</code>، ثم شغّل <code>npm run api:test</code> لتتأكد أن كل شيء ما زال يعمل. اعتَد أن تشغّله بعد أي تعديل على PHP.</div>
+<div class="box"><b>بعد التمارين:</b> احذف السطور التي أضفتها إلى <code>routes.php</code>، ثم شغّل <code>npm run api:test</code> لتتأكد أن كل شيء ما زال يعمل. اعتَد أن تشغّله بعد أي تعديل على PHP.</div>
 
 </main>
 </body>

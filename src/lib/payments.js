@@ -22,4 +22,4 @@ export function paymentMethods() {
   return [{ id: 'store', n: ios ? 'App Store' : 'Google Play', c: ios ? '#0a84ff' : '#01875f', s: ios ? '' : '▶', kind: 'store' }];
 }
 
-// The payment itself happens on the server: createOrder() in server/src/actions.php.
+// The payment itself happens on the server: createOrder() in server/src/shop.php.

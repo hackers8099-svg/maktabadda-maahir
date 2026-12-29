@@ -1,15 +1,60 @@
 <?php
-// The API. Every request to /api/... arrives here.
+// The door of the API. Every request to /api/... arrives here, and this file:
+// 1. loads the code   2. finds the function for the address   3. sends its answer, or the error.
 declare(strict_types=1);
 
-ini_set('display_errors', '0');
-require __DIR__ . '/../src/lib.php';
-require __DIR__ . '/../src/storage.php';
-require __DIR__ . '/../src/state.php';
-require __DIR__ . '/../src/mail.php';
-require __DIR__ . '/../src/actions.php';
-require __DIR__ . '/../src/setup.php';
+ini_set('display_errors', '0'); // visitors never see the details of an error
 
+$src = __DIR__ . '/../src';
+require "$src/lib.php";      // settings, database, request, sign-in
+require "$src/storage.php";  // pictures and book files
+require "$src/mail.php";     // email
+require "$src/state.php";    // the data each visitor may see
+require "$src/accounts.php"; // sign-up, sign-in, forgot password
+require "$src/shop.php";     // orders, favourites, progress, contact form
+require "$src/admin.php";    // the admin panel
+require "$src/setup.php";    // first-time setup
+require "$src/routes.php";   // the list of addresses
+
+header('X-Content-Type-Options: nosniff');
+allowPhoneApps();
+$method = $_SERVER['REQUEST_METHOD'];
+if ($method === 'OPTIONS') { // the browser only asks what is allowed
+    http_response_code(204);
+    exit;
+}
+
+try {
+    reply(200, answer($method, requestedAddress()) ?? ['ok' => true]);
+} catch (ApiError $e) {
+    reply($e->status, ['error' => $e->key]);
+} catch (Throwable $e) {
+    // Two identical requests at once: the second one hits a unique key (SQL error 23000).
+    if ($e instanceof PDOException && $e->getCode() === '23000') reply(409, ['error' => 'conflict']);
+    error_log((string) $e);
+    reply(500, ['error' => 'server_error']);
+}
+
+/** "/api/books/7/" becomes "books/7". */
+function requestedAddress(): string
+{
+    $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '');
+    return preg_match('~/api/(.*?)/?$~', $path, $match) ? $match[1] : '';
+}
+
+/** Finds the first line of the list that fits and runs its function. */
+function answer(string $method, string $address): mixed
+{
+    $installed = installed();
+    foreach ($installed ? routes() : setupRoutes() as [$verb, $pattern, $handler]) {
+        if ($verb === $method && preg_match("~^$pattern$~", $address, $match)) {
+            return $handler(...array_slice($match, 1));
+        }
+    }
+    throw $installed ? new ApiError(404, 'not_found') : new ApiError(503, 'setup_needed');
+}
+
+/** Sends JSON and ends the program. */
 function reply(int $status, mixed $data): never
 {
     http_response_code($status);
@@ -19,68 +64,16 @@ function reply(int $status, mixed $data): never
     exit;
 }
 
-header('X-Content-Type-Options: nosniff');
+/** CORS: the website calls from its own address, the phone apps from the ones listed in .env. */
+function allowPhoneApps(): void
+{
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $allowed = array_map('trim', explode(',', env('CORS_ORIGINS')));
+    if ($origin === '' || !in_array($origin, $allowed, true)) return;
 
-// The website calls from its own address. The phone apps call from another one, listed in .env.
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '' && in_array($origin, array_map('trim', explode(',', env('CORS_ORIGINS'))), true)) {
     header("Access-Control-Allow-Origin: $origin");
     header('Vary: Origin');
     header('Access-Control-Allow-Headers: Authorization, Content-Type');
     header('Access-Control-Allow-Methods: GET, POST, DELETE');
     header('Access-Control-Max-Age: 86400');
-}
-$method = $_SERVER['REQUEST_METHOD'];
-if ($method === 'OPTIONS') { http_response_code(204); exit; }
-
-$path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '');
-$path = preg_match('~/api/(.*?)/?$~', $path, $m) ? $m[1] : '';
-
-$routes = [
-    ['GET', 'state', fn () => state()],
-    ['GET', 'media/(' . MEDIA_NAME . ')', fn ($n) => sendFile(MEDIA . '/' . $n, MIME[pathinfo($n, PATHINFO_EXTENSION)], 'public, max-age=31536000, immutable')],
-
-    ['POST', 'register', fn () => register()],
-    ['POST', 'login', fn () => login()],
-    ['POST', 'logout', fn () => logout()],
-    ['POST', 'password/forgot', fn () => forgotPassword()],
-    ['POST', 'password/reset', fn () => resetPassword()],
-    ['POST', 'me', fn () => saveMe()],
-
-    ['POST', 'orders', fn () => createOrder()],
-    ['POST', 'favorites/(\d+)', fn ($id) => setFavorite((int) $id, true)],
-    ['DELETE', 'favorites/(\d+)', fn ($id) => setFavorite((int) $id, false)],
-    ['POST', 'progress/(\d+)', fn ($id) => saveProgress((int) $id)],
-    ['GET', 'files/([a-f0-9]{32})', fn ($id) => sendBookFile($id)],
-    ['POST', 'messages', fn () => sendMessage()],
-
-    ['POST', 'admin/files', function () { needAdmin(); return uploadBookFile(); }],
-    ['POST', 'admin/books', fn () => saveBook(null)],
-    ['POST', 'admin/books/(\d+)', fn ($id) => saveBook((int) $id)],
-    ['DELETE', 'admin/books/(\d+)', fn ($id) => deleteBook((int) $id)],
-    ['POST', 'admin/categories', fn () => saveCategory(null)],
-    ['POST', 'admin/categories/([\w-]+)', fn ($id) => saveCategory($id)],
-    ['DELETE', 'admin/categories/([\w-]+)', fn ($id) => deleteCategory($id)],
-    ['POST', 'admin/settings', fn () => saveSettings()],
-    ['POST', 'admin/messages/(\d+)', fn ($id) => markMessage((int) $id)],
-    ['DELETE', 'admin/messages/(\d+)', fn ($id) => deleteMessage((int) $id)],
-];
-// Before the first setup only the setup page works; afterwards its address does not exist.
-$installed = installed();
-if (!$installed) $routes = [['GET', 'setup', fn () => setupInfo()], ['POST', 'setup', fn () => setup()]];
-
-try {
-    foreach ($routes as [$verb, $pattern, $handler]) {
-        if ($verb === $method && preg_match("~^$pattern$~", $path, $m)) {
-            reply(200, $handler(...array_slice($m, 1)) ?? ['ok' => true]);
-        }
-    }
-    throw $installed ? new ApiError(404, 'not_found') : new ApiError(503, 'setup_needed');
-} catch (ApiError $e) {
-    reply($e->status, ['error' => $e->key]);
-} catch (Throwable $e) {
-    // Two identical requests at once: the second one hits a unique key.
-    if ($e instanceof PDOException && $e->getCode() === '23000') reply(409, ['error' => 'conflict']);
-    error_log((string) $e);
-    reply(500, ['error' => 'server_error']);
 }
