@@ -1,8 +1,0 @@
-# Only needed when Apache serves the API (npm run api does not use it).
-RewriteEngine On
-RewriteRule ^ index.php [L]
-SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
-<IfModule mod_php.c>
-  php_value upload_max_filesize 200M
-  php_value post_max_size 210M
-</IfModule>

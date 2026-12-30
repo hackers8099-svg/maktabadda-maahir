@@ -1,3 +1,0 @@
-# Windows needs its own line ends in .bat files, and bash needs the others.
-*.bat text eol=crlf
-*.sh text eol=lf

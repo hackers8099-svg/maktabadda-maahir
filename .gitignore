@@ -1,8 +1,3 @@
-node_modules
-dist
 .DS_Store
 *.log
-.env
-# database exports hold accounts
-/*.sql
 *.zip
